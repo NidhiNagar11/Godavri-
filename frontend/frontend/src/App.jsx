@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react'
+import brandLogo from './assets/godavri-logo.png'
 import './App.css'
 
 const API_URL = 'http://localhost:5000/api'
 const heroImage =
   'https://images.unsplash.com/photo-1601050690117-94f5f6fa8bd7?auto=format&fit=crop&w=1400&q=90'
+const homeCategories = [
+  { title: 'Namkeen Mixture', href: '/shop/mixtures' },
+  { title: 'Bhujia', href: '/shop/namkeen' },
+  { title: 'Traditional Mixtures', href: '/shop/mixtures' },
+]
 
 function loadRazorpayCheckout() {
   if (window.Razorpay) return Promise.resolve()
@@ -49,90 +55,89 @@ function readSavedCart() {
   }
 }
 
-function BrandLogo() {
-  return (
-    <svg
-      className="brand-logo"
-      viewBox="0 0 280 112"
-      role="img"
-      aria-label="Godavri Namkeen"
-    >
-      <path
-        className="brand-logo-border"
-        d="M140 5c10 0 17 8 27 10 10 2 19-5 28 0 9 5 9 15 17 21 8 6 20 5 25 14 5 9-1 17 2 26 3 8 13 14 10 23-3 9-14 10-20 16-6 7-6 17-15 21-9 4-17-2-27 0-10 2-17 10-27 8-10-2-13-10-23-10s-13 8-23 10c-10 2-17-6-27-8-10-2-18 4-27 0-9-4-9-14-15-21-6-6-17-7-20-16-3-9 7-15 10-23 3-9-3-17 2-26 5-9 17-8 25-14 8-6 8-16 17-21 9-5 18 2 28 0 10-2 17-10 27-10Z"
-      />
-      <path
-        className="brand-logo-inner"
-        d="M140 11c9 0 15 7 24 9 9 2 17-4 24 0 7 4 8 13 15 18 7 5 17 4 21 12 4 8-1 15 2 23 3 7 11 12 8 20-3 8-12 9-17 14-5 6-5 15-13 18-8 4-15-2-24 0-9 2-15 9-24 7-8-1-10-8-16-8s-8 7-16 8c-9 2-15-5-24-7-9-2-16 4-24 0-8-3-8-12-13-18-5-5-14-6-17-14-3-8 5-13 8-20 3-8-2-15 2-23 4-8 14-7 21-12 7-5 8-14 15-18 7-4 15 2 24 0 9-2 15-9 24-9Z"
-      />
-      <text className="brand-logo-name" x="140" y="58" textAnchor="middle">
-        Godavri
-      </text>
-      <path className="brand-logo-rule" d="M87 72h35m36 0h35" />
-      <text className="brand-logo-subtitle" x="140" y="78" textAnchor="middle">
-        NAMKEEN
-      </text>
-      <path
-        className="brand-logo-flourish"
-        d="M140 18c-2 5-6 7-11 8 5 2 9 4 11 9 2-5 6-7 11-9-5-1-9-3-11-8Z"
-      />
-    </svg>
-  )
+function getProductDescription(product) {
+  return (product.description || 'A delicious snack, made with care.')
+    .replace(/\bIndori(?:-style)?\b/gi, 'traditional')
+    .replace(/\bIndore\b/gi, 'our kitchen')
 }
 
-function ProductCard({ product, index, onAdd }) {
+function BrandLogo() {
+  return <img className="brand-logo" src={brandLogo} alt="Godavri Namkeen" />
+}
+
+function ProductCard({ product, onAdd }) {
+  const [isFavorite, setIsFavorite] = useState(false)
+  const compareAtPrice = Number(
+    product.compareAtPrice || (product.name === 'Ratlami Sev' ? 150 : 0),
+  )
+  const isBestSeller = product.featured || product.name === 'Ratlami Sev'
+
   return (
     <article className="product-card">
-      <a
-        className="product-image"
-        href={`#/product/${product._id}`}
-        aria-label={`View ${product.name}`}
-        onClick={(event) => {
-          event.preventDefault()
-          navigate(`/product/${product._id}`)
-        }}
-      >
-        <span className="product-tag">{product.category || 'Namkeen'}</span>
-        {product.image ? (
-          <img src={product.image} alt={product.name} loading="lazy" />
-        ) : (
-          <span className="product-image-placeholder">Godavri Namkeen</span>
-        )}
-      </a>
-      <button
-        className="quick-add"
-        type="button"
-        aria-label={`Add ${product.name} to bag`}
-        onClick={() => onAdd(product)}
-      >
-        +
-      </button>
-      <div className="product-info">
-        <div>
-          <span className="product-rating">
-            ★ <small>{Number(product.rating ?? 0).toFixed(1)}</small>
-          </span>
-          <h3>
-            <a
-              href={`#/product/${product._id}`}
-              onClick={(event) => {
-                event.preventDefault()
-                navigate(`/product/${product._id}`)
-              }}
-            >
-              {product.name}
-            </a>
-          </h3>
-          <p>
-            {product.description}
-            {product.weight ? ` · ${product.weight}` : ''}
-          </p>
-        </div>
-        <strong className="product-price">
-          ₹{Number(product.price).toLocaleString('en-IN')}
-        </strong>
+      <div className="product-card-visual">
+        <a
+          className="product-image"
+          href={`#/product/${product._id}`}
+          aria-label={`View ${product.name}`}
+          onClick={(event) => {
+            event.preventDefault()
+            navigate(`/product/${product._id}`)
+          }}
+        >
+          {product.image ? (
+            <img src={product.image} alt={product.name} loading="lazy" />
+          ) : (
+            <span className="product-image-placeholder">Godavri Namkeen</span>
+          )}
+        </a>
+        <span className="product-tag">
+          {isBestSeller ? <><span aria-hidden="true">✦</span> Best Seller</> : product.category || 'Namkeen'}
+        </span>
+        <button
+          className={isFavorite ? 'product-favorite is-favorite' : 'product-favorite'}
+          type="button"
+          aria-label={isFavorite ? `Remove ${product.name} from favourites` : `Add ${product.name} to favourites`}
+          aria-pressed={isFavorite}
+          onClick={() => setIsFavorite((favorite) => !favorite)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+          </svg>
+        </button>
       </div>
-      <span className="product-number">{String(index + 1).padStart(2, '0')}</span>
+      <div className="product-card-details">
+        <span className="product-card-divider" aria-hidden="true"><span>✿</span></span>
+        <h3>
+          <a
+            href={`#/product/${product._id}`}
+            onClick={(event) => {
+              event.preventDefault()
+              navigate(`/product/${product._id}`)
+            }}
+          >
+            {product.name}
+          </a>
+        </h3>
+        <p>{getProductDescription(product)}</p>
+        <div className="product-card-footer">
+          <div className="product-price-group">
+            <strong className="product-price">
+              ₹{Number(product.price).toLocaleString('en-IN')}
+            </strong>
+            {compareAtPrice > Number(product.price) && (
+              <del>₹{compareAtPrice.toLocaleString('en-IN')}</del>
+            )}
+          </div>
+          <button
+            className="quick-add"
+            type="button"
+            aria-label={`Add ${product.name} to bag`}
+            onClick={() => onAdd(product)}
+          >
+            +
+          </button>
+        </div>
+      </div>
     </article>
   )
 }
@@ -144,11 +149,10 @@ function ProductGrid({ products, onAdd }) {
 
   return (
     <div className="product-grid">
-      {products.map((product, index) => (
+      {products.map((product) => (
         <ProductCard
           key={product._id}
           product={product}
-          index={index}
           onAdd={onAdd}
         />
       ))}
@@ -164,7 +168,7 @@ function Newsletter() {
       <div>
         <p className="eyebrow">A little joy in your inbox</p>
         <h2>Good things, occasionally.</h2>
-        <p>New batches, old favourites and a little Indore in your inbox.</p>
+        <p>New batches, old favourites and a little joy in your inbox.</p>
       </div>
       {submitted ? (
         <p className="newsletter-success" role="status">Thanks for joining us!</p>
@@ -577,17 +581,17 @@ function App() {
 
   const isShopPage = ['/shop', '/shop/namkeen', '/shop/mixtures', '/shop/gifts', '/search'].includes(path)
   const shopTitle = {
-    '/shop': ['Find your kind of crunch.', 'Everything fresh from our Indore kitchen.'],
-    '/shop/namkeen': ['The classics, with a crunch.', 'A little taste of Indore in every pack.'],
+    '/shop': ['Find your kind of crunch.', 'Everything fresh from our kitchen.'],
+    '/shop/namkeen': ['The classics, with a crunch.', 'A little taste of home in every pack.'],
     '/shop/mixtures': ['A little bit of everything.', 'Sweet, spicy and always moreish.'],
     '/shop/gifts': ['A box full of good taste.', 'A thoughtful gift for every kind of snacker.'],
     '/search': [`Search results for “${searchQuery}”`, 'Find your next favourite snack.'],
   }[path]
 
   return (
-    <div className="storefront">
+    <div className={path === '/' ? 'storefront home-storefront' : 'storefront'}>
       <div className="announcement">
-        A little taste of Indore, delivered to your doorstep <span aria-hidden="true">✦</span>
+        Made with care, delivered to your doorstep <span aria-hidden="true">✦</span>
       </div>
 
       <header className="site-header">
@@ -604,7 +608,6 @@ function App() {
           <span /><span />
         </button>
         <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'}>
-          <a href="#/" onClick={(event) => { event.preventDefault(); navigate('/') }}>Home</a>
           <a href="#/shop" onClick={(event) => { event.preventDefault(); navigate('/shop') }}>Shop</a>
           <a href="#/shop/namkeen" onClick={(event) => { event.preventDefault(); navigate('/shop/namkeen') }}>Namkeen</a>
           <a href="#/shop/mixtures" onClick={(event) => { event.preventDefault(); navigate('/shop/mixtures') }}>Mixtures</a>
@@ -641,56 +644,95 @@ function App() {
 
       <main>
         {path === '/' && (
-          <>
+          <div className="home-page">
             <section className="hero-section" id="home">
               <div className="hero-copy">
-                <p className="eyebrow"><span /> Made with love in Indore</p>
-                <h1>Authentic Indori<br />taste. <em>Every bite.</em></h1>
+                <p className="eyebrow"><span /> A taste of tradition</p>
+                <h1>Swad jo ghar ki<br />yaad dila de.</h1>
                 <p className="hero-description">
-                  From our family kitchen to yours — discover the flavours and crunch that make Indore snack time special.
+                  Traditional Indian namkeen, made with love and inspired by our roots.
                 </p>
                 <div className="hero-actions">
-                  <a className="button button-primary" href="#/shop" onClick={(event) => { event.preventDefault(); navigate('/shop') }}>Find your favourite <span aria-hidden="true">↗</span></a>
-                  <a className="text-link" href="#/story" onClick={(event) => { event.preventDefault(); navigate('/story') }}>Our little story <span>→</span></a>
-                </div>
-                <div className="hero-note">
-                  <span className="note-stars" aria-label="5 out of 5 stars">★★★★★</span>
-                  <span>Loved by snackers across India</span>
+                  <a className="button button-primary" href="#/shop" onClick={(event) => { event.preventDefault(); navigate('/shop') }}>Explore our namkeen <span aria-hidden="true">→</span></a>
                 </div>
               </div>
               <div className="hero-art">
                 <div className="hero-image-frame"><img src={heroImage} alt="A table of Indian snacks and spices" /></div>
-                <div className="hero-stamp"><span>Since</span><strong>1984</strong><span>Indore, India</span></div>
-                <div className="hero-scribble" aria-hidden="true">good things<br />take a little<br /><em>crunch</em></div>
+                <div className="hero-stamp"><span>Made with</span><strong>Love</strong><span>in every batch</span></div>
               </div>
             </section>
-            <section className="promise-strip" aria-label="Our promises">
-              <div><span className="promise-icon">✳</span><strong>Freshly made</strong><small>Small batches, always</small></div>
-              <div><span className="promise-icon">♡</span><strong>Family recipes</strong><small>Passed down with love</small></div>
-              <div><span className="promise-icon">⌁</span><strong>Real ingredients</strong><small>Nothing you don't need</small></div>
-              <div><span className="promise-icon">☼</span><strong>Made in Indore</strong><small>Our home, our flavour</small></div>
+
+            <section className="home-categories">
+              <div className="home-section-heading">
+                <span />
+                <h2>A little bit of happiness in every bite</h2>
+                <span />
+              </div>
+              <div className="category-card-grid">
+                {homeCategories.map((category, index) => (
+                  <a
+                    className="category-card"
+                    href={`#${category.href}`}
+                    key={category.title}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      navigate(category.href)
+                    }}
+                  >
+                    <img
+                      src={products[index]?.image || heroImage}
+                      alt=""
+                      loading="lazy"
+                    />
+                    <span>{category.title}</span>
+                    <span className="category-arrow" aria-hidden="true">→</span>
+                  </a>
+                ))}
+              </div>
             </section>
-            <section className="shop-section section-wrap">
+
+            <section className="story-section home-story">
+              <div className="story-image"><img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=1200&q=85" alt="A welcoming home and meal made with Indian spices" loading="lazy" /><span className="story-image-label">Goodness in every bite</span></div>
+              <div className="story-copy"><p className="eyebrow">Our story</p><h2>Rooted in <em>tradition,</em><br />inspired by <em>her.</em></h2><p>Godavri Namkeen is more than just snacks—it is warmth, joy and togetherness, inspired by our grandmother, who fills our home with love.</p><a className="button button-outline" href="#/story" onClick={(event) => { event.preventDefault(); navigate('/story') }}>Discover our story <span>→</span></a></div>
+            </section>
+
+            <section className="promise-strip home-promises" aria-label="Our promises">
+              <div><span className="promise-icon">✿</span><strong>Carefully selected</strong><small>Ingredients</small></div>
+              <div><span className="promise-icon">✳</span><strong>Consistent</strong><small>Quality</small></div>
+              <div><span className="promise-icon">♡</span><strong>Made with</strong><small>Love</small></div>
+              <div><span className="promise-icon">⌂</span><strong>Rooted in</strong><small>family traditions</small></div>
+            </section>
+
+            <section className="shop-section section-wrap home-featured">
               <div className="section-heading">
-                <div><p className="eyebrow">Good things to munch on</p><h2>What are you <em>craving?</em></h2></div>
-                <a className="text-link shop-all" href="#/shop" onClick={(event) => { event.preventDefault(); navigate('/shop') }}>Shop all namkeen <span>→</span></a>
+                <div><p className="eyebrow">Fresh from our kitchen</p><h2>Our featured <em>products</em></h2></div>
+                <a className="text-link shop-all" href="#/shop" onClick={(event) => { event.preventDefault(); navigate('/shop') }}>Shop all <span>→</span></a>
               </div>
               {loadingProducts || productsError || !products.length
                 ? <ProductMessages loading={loadingProducts} error={productsError} products={products} retry={retryProducts} />
                 : <ProductGrid products={products.slice(0, 4)} onAdd={addToCart} />}
             </section>
-            <section className="story-section">
-              <div className="story-image"><img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=1200&q=85" alt="A meal made with Indian spices" loading="lazy" /><span className="story-image-label">A little piece of Indore</span></div>
-              <div className="story-copy"><p className="eyebrow">Our story, served fresh</p><h2>Some flavours<br />feel like <em>home.</em></h2><p>It began in Indore, with a family recipe, a handful of spices and a belief that the best things are meant to be shared. That same care goes into every crunchy, delicious batch we make today.</p><a className="button button-outline" href="#/story" onClick={(event) => { event.preventDefault(); navigate('/story') }}>A little more about us <span>→</span></a></div>
+
+            <section className="review-section home-reviews">
+              <div className="home-section-heading"><span /><h2>The taste that brings us together</h2><span /></div>
+              <div className="review-card-grid">
+                <blockquote><span className="review-stars">★★★★★</span><p>“Absolutely delicious! The perfect blend of tradition and taste.”</p><cite>— Priya Sharma</cite></blockquote>
+                <blockquote><span className="review-stars">★★★★★</span><p>“Our family's favourite namkeen. So fresh and truly irresistible!”</p><cite>— Rahul Mehta</cite></blockquote>
+                <blockquote><span className="review-stars">★★★★★</span><p>“Tastes just like home. The best treat for every snack break.”</p><cite>— Anjali Verma</cite></blockquote>
+              </div>
             </section>
-            <section className="review-section"><p className="eyebrow">A note from our snack-loving family</p><div className="review-stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“The taste took me straight back to Indore. We finished the pack before the chai was even ready!”</blockquote><p className="review-author">— Meera S. <span>· Verified snack lover</span></p></section>
-          </>
+
+            <section className="home-cta">
+              <div><p className="eyebrow">Made with love, delivered with care</p><h2>Goodness in every bite,<br /><em>happiness in every moment.</em></h2></div>
+              <a className="button" href="#/shop" onClick={(event) => { event.preventDefault(); navigate('/shop') }}>Shop now <span>→</span></a>
+            </section>
+          </div>
         )}
 
         {isShopPage && (
           <section className="listing-page section-wrap">
             <div className="listing-banner">
-              <p className="eyebrow">From Indore, with love</p>
+              <p className="eyebrow">From our kitchen, with love</p>
               <h1>{shopTitle[0]}</h1>
               <p>{shopTitle[1]}</p>
             </div>
@@ -713,9 +755,9 @@ function App() {
           <section className="story-page">
             <div className="story-page-hero">
               <img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=1500&q=85" alt="An Indian meal shared at the table" />
-              <div><p className="eyebrow">Our story</p><h1>A little joy.<br />A lot of <em>Indore.</em></h1></div>
+              <div><p className="eyebrow">Our story</p><h1>A little joy.<br />A lot of <em>heart.</em></h1></div>
             </div>
-            <div className="story-page-copy"><p className="eyebrow">Since 1984</p><h2>Good food brings us <em>together.</em></h2><p>Our story started in a family kitchen in Indore, where every batch was mixed, tasted and shared with people we love. We still make our namkeen with that same care: honest ingredients, recipes worth keeping and a little extra crunch for the journey.</p><p>From our home to yours, thank you for making room at your table for Godavri.</p><a className="button button-primary" href="#/shop" onClick={(event) => { event.preventDefault(); navigate('/shop') }}>Find your favourite <span>→</span></a></div>
+            <div className="story-page-copy"><p className="eyebrow">Made with care</p><h2>Good food brings us <em>together.</em></h2><p>Our story started in a family kitchen, where every batch was mixed, tasted and shared with people we love. We still make our namkeen with that same care: honest ingredients, recipes worth keeping and a little extra crunch for the journey.</p><p>From our home to yours, thank you for making room at your table for Godavri.</p><a className="button button-primary" href="#/shop" onClick={(event) => { event.preventDefault(); navigate('/shop') }}>Find your favourite <span>→</span></a></div>
           </section>
         )}
 
@@ -727,18 +769,18 @@ function App() {
                 <div className="detail-layout">
                   <div className="detail-photo">{selectedProduct.image ? <img src={selectedProduct.image} alt={selectedProduct.name} /> : <div className="product-image-placeholder">Godavri Namkeen</div>}</div>
                   <div className="detail-copy">
-                    <p className="eyebrow">{selectedProduct.category || 'Made in Indore'}</p>
+                    <p className="eyebrow">{selectedProduct.category || 'Made with care'}</p>
                     <h1>{selectedProduct.name}</h1>
                     <p className="detail-rating">★★★★★ <span>{Number(selectedProduct.rating ?? 0).toFixed(1)} · A snack-lover favourite</span></p>
-                    <p className="detail-description">{selectedProduct.description}</p>
+                    <p className="detail-description">{getProductDescription(selectedProduct)}</p>
                     <p className="detail-weight">{selectedProduct.weight || 'Freshly packed'} · Made with care</p>
                     <strong className="detail-price">₹{Number(selectedProduct.price).toLocaleString('en-IN')}</strong>
                     <p className="stock-note">{selectedProduct.stock > 0 ? 'Freshly packed and ready to go.' : 'Currently out of stock.'}</p>
                     <button className="button button-primary add-detail" type="button" disabled={selectedProduct.stock < 1} onClick={() => addToCart(selectedProduct)}>Add to bag <span>→</span></button>
-                    <p className="detail-footnote">A little Indore, delivered to your doorstep.</p>
+                    <p className="detail-footnote">Freshly packed and delivered to your doorstep.</p>
                   </div>
                 </div>
-                <div className="detail-extra"><h2>A little more about the <em>crunch.</em></h2><p>{selectedProduct.description} Made in small batches and packed fresh, just for your snack breaks.</p></div>
+                <div className="detail-extra"><h2>A little more about the <em>crunch.</em></h2><p>{getProductDescription(selectedProduct)} Made in small batches and packed fresh, just for your snack breaks.</p></div>
                 <section className="related-products"><div className="section-heading"><div><p className="eyebrow">You might also love</p><h2>More good things.</h2></div></div><ProductGrid products={products.filter((item) => item._id !== selectedProduct._id).slice(0, 4)} onAdd={addToCart} /></section>
               </>
             ) : <div className="empty-state"><p className="eyebrow">Couldn't find that snack</p><h1>That product isn't here.</h1><a className="button button-primary" href="#/shop" onClick={(event) => { event.preventDefault(); navigate('/shop') }}>Browse all snacks <span>→</span></a></div>}
@@ -751,7 +793,7 @@ function App() {
             <div className="auth-panel">
               <p className="eyebrow">{path === '/sign-in' ? 'Welcome back' : 'Join our snack-loving family'}</p>
               <h1>{path === '/sign-in' ? 'Sign in to Godavri.' : 'Create your account.'}</h1>
-              <p className="auth-intro">{path === '/sign-in' ? 'Pick up right where your cravings left off.' : 'Your favourites, order updates and a little more Indore.'}</p>
+              <p className="auth-intro">{path === '/sign-in' ? 'Pick up right where your cravings left off.' : 'Your favourites, order updates and a little more joy.'}</p>
               <form className="form-stack" onSubmit={(event) => submitAuth(event, path === '/sign-in' ? 'login' : 'register')}>
                 {path === '/create-account' && <TextInput label="Your name" name="name" autoComplete="name" required maxLength={100} />}
                 <TextInput label="Email address" name="email" type="email" autoComplete="email" required />
@@ -796,7 +838,7 @@ function App() {
                   {cart.map(({ product, quantity }) => (
                     <article className="bag-item" key={product._id}>
                       <a className="bag-item-image" href={`#/product/${product._id}`} onClick={(event) => { event.preventDefault(); navigate(`/product/${product._id}`) }}>{product.image ? <img src={product.image} alt={product.name} /> : <span>Godavri</span>}</a>
-                      <div className="bag-item-copy"><p className="eyebrow">{product.category || 'Namkeen'} · {product.weight || 'Freshly packed'}</p><h2>{product.name}</h2><p>{product.description}</p><button className="text-button" type="button" onClick={() => setCart((items) => items.filter((item) => item.product._id !== product._id))}>Remove</button></div>
+                      <div className="bag-item-copy"><p className="eyebrow">{product.category || 'Namkeen'} · {product.weight || 'Freshly packed'}</p><h2>{product.name}</h2><p>{getProductDescription(product)}</p><button className="text-button" type="button" onClick={() => setCart((items) => items.filter((item) => item.product._id !== product._id))}>Remove</button></div>
                       <div className="quantity-control"><button type="button" aria-label="Decrease quantity" onClick={() => changeQuantity(product._id, -1)}>−</button><span>{quantity}</span><button type="button" aria-label="Increase quantity" onClick={() => changeQuantity(product._id, 1)}>+</button></div>
                       <strong className="bag-item-price">₹{(Number(product.price) * quantity).toLocaleString('en-IN')}</strong>
                     </article>
@@ -835,7 +877,7 @@ function App() {
                   {formError && <p className="form-error" role="alert">{formError}</p>}
                   <button className="button button-primary form-submit" type="submit" disabled={isPlacingOrder}>{isPlacingOrder ? 'Placing your order…' : 'Place your order'} <span>→</span></button>
                 </form>
-                <aside className="order-summary"><p className="eyebrow">Your bag</p><h2>Order summary</h2>{cart.map(({ product, quantity }) => <div className="summary-item" key={product._id}><span>{quantity} × {product.name}</span><strong>₹{(Number(product.price) * quantity).toLocaleString('en-IN')}</strong></div>)}<div className="summary-total"><span>Total</span><strong>₹{cartTotal.toLocaleString('en-IN')}</strong></div><p className="summary-note">Packed with care in Indore.</p></aside>
+                <aside className="order-summary"><p className="eyebrow">Your bag</p><h2>Order summary</h2>{cart.map(({ product, quantity }) => <div className="summary-item" key={product._id}><span>{quantity} × {product.name}</span><strong>₹{(Number(product.price) * quantity).toLocaleString('en-IN')}</strong></div>)}<div className="summary-total"><span>Total</span><strong>₹{cartTotal.toLocaleString('en-IN')}</strong></div><p className="summary-note">Packed with care.</p></aside>
               </div>
             )}
           </section>
@@ -843,7 +885,7 @@ function App() {
 
         {path === '/order-confirmation' && (
           <section className="confirmation-page section-wrap">
-            <p className="eyebrow">Thank you for choosing Godavri</p><div className="confirmation-mark">✓</div><h1>Good things are on their way{currentUser?.name ? `, ${currentUser.name.split(' ')[0]}` : ''}.</h1><p className="confirmation-intro">Your order is in. We'll take it from here and get your Indore favourites ready with care.</p>
+            <p className="eyebrow">Thank you for choosing Godavri</p><div className="confirmation-mark">✓</div><h1>Good things are on their way{currentUser?.name ? `, ${currentUser.name.split(' ')[0]}` : ''}.</h1><p className="confirmation-intro">Your order is in. We'll take it from here and get your favourites ready with care.</p>
             {order && <div className="confirmation-card"><div><span className="eyebrow">Order number</span><strong>#{order._id?.slice(-8).toUpperCase()}</strong></div><div>{order.items?.map((item) => <p key={item.product}>{item.quantity} × {item.name}<strong>₹{(item.price * item.quantity).toLocaleString('en-IN')}</strong></p>)}</div><div className="summary-total"><span>Total</span><strong>₹{Number(order.total).toLocaleString('en-IN')}</strong></div><p className="payment-note">Payment: {order.paymentMethod === 'razorpay' ? (order.paymentStatus === 'paid' ? 'Paid online via Razorpay' : 'Razorpay payment pending') : 'Cash on delivery'}</p></div>}
             <button className="button button-primary" type="button" onClick={() => navigate('/shop')}>Keep exploring <span>→</span></button>
           </section>
@@ -855,7 +897,7 @@ function App() {
         <div className="footer-main">
           <div className="footer-about">
             <a className="brand footer-brand" href="#/" onClick={(event) => { event.preventDefault(); navigate('/') }}><BrandLogo /></a>
-            <p>Authentic Indori flavour, made with love and a little extra crunch.</p>
+            <p>Delicious namkeen, made with love and a little extra crunch.</p>
           </div>
           <nav className="footer-column" aria-label="Shop">
             <h2>Shop</h2>
